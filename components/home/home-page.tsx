@@ -7,12 +7,12 @@ import { KeyMetrics } from "./sections/key-metrics";
 import styles from "./redesign.module.css";
 
 const services = [
-  ["HVAC Contracting", "hvac-contracting", "Efficient, customized solutions for comfort, air quality, and energy efficiency."],
-  ["Electrical & instrumentation", "electrical-and-instrumentation", "Specialized testing, switchgear services, and automation solutions."],
-  ["MEP Design", "mep-design-consultancy", "Integrated design and detailed drawings, from planning to installation."],
-  ["Firefighting", "firefighting", "Fire detection, suppression, installation, and ongoing support."],
-  ["Fabrication", "fabrication", "Duct fabrication, turnery products, and steel structures."],
-  ["Cleaning services", "cleaning-services", "Duct cleaning, enzymatic coil cleaning, and probiotic surface cleaning."],
+  ["HVAC Contracting", "hvac-contracting", "Efficient, customized solutions for comfort, air quality, and energy efficiency.", "/wp-content/uploads/2025/02/2149366668-1-768x512.jpg", "Technicians installing an indoor HVAC unit"],
+  ["Electrical & instrumentation", "electrical-and-instrumentation", "Specialized testing, switchgear services, and automation solutions.", "/wp-content/uploads/2025/02/1273-1-768x512.jpg", "Technician wiring an electrical control panel"],
+  ["MEP Design", "mep-design-consultancy", "Integrated design and detailed drawings, from planning to installation.", "/wp-content/uploads/2025/02/29304-1-768x512.jpg", "Engineer reviewing a 3D building systems model"],
+  ["Firefighting", "firefighting", "Fire detection, suppression, installation, and ongoing support.", "/wp-content/uploads/2025/02/2359-1-768x512.jpg", "Red fire sprinkler pipework installed along a ceiling"],
+  ["Fabrication", "fabrication", "Duct fabrication, turnery products, and steel structures.", "/images/services/duct-fabrication-line.webp", "Sheet-metal duct fabrication line in the workshop"],
+  ["Cleaning services", "cleaning-services", "Duct cleaning, enzymatic coil cleaning, and probiotic surface cleaning.", "/wp-content/uploads/2025/03/3334182-768x511.webp", "Technician cleaning an air duct grille"],
 ];
 const serviceIcons = [
   "M4 13h19a4 4 0 1 0-4-4 M4 19h23 M4 25h13a4 4 0 1 0-4 4 M4 7h7",
@@ -159,8 +159,11 @@ export function HomePage() {
           </div>
         </div>
         <div className={styles.serviceGrid}>
-          {services.map(([title, slug, copy], i) => (
+          {services.map(([title, slug, copy, image, imageAlt], i) => (
             <Link className={styles.serviceCard} key={slug} href={`/${slug}`}>
+              <div className={styles.serviceMedia}>
+                <img src={image} alt={imageAlt} width="768" height="512" loading="lazy" decoding="async" />
+              </div>
               <div className={styles.cardTop}>
                 <span className={styles.serviceIcon} aria-hidden="true">
                   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
