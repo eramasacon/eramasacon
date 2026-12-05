@@ -1,18 +1,15 @@
-// Ported from the rendered WordPress page by scripts/wp-port/port_page.py.
-// Markup and class names match the original Elementor output so the original
-// stylesheets (public/legacy/css) apply unchanged.
-import { WordPressPage } from "@/components/wordpress/wordpress-page";
+import { ProjectCta } from "@/components/site/project-cta";
+import styles from "@/components/site/interior.module.css";
 import { Banner } from "./sections/banner";
-import { ProjectGallery } from "./sections/project-gallery";
-import { ProjectHeading } from "./sections/project-heading";
+import { ProjectExplorer } from "./project-explorer";
 
-/** WordPress page 2739 (/portfolio-2/), section by section. */
+/** /portfolio-2: every project, filterable by sector and searchable. */
 export function ProjectsPage() {
   return (
-    <WordPressPage pageId={2739} stylesheet="/legacy/css/page-projects.css">
+    <main id="content" tabIndex={-1} className={styles.page}>
       <Banner />
-      <ProjectHeading />
-      <ProjectGallery />
-    </WordPressPage>
+      <ProjectExplorer />
+      <ProjectCta />
+    </main>
   );
 }

@@ -130,3 +130,7 @@ body #ast-scroll-top:hover { background: #a52b24; }
 
 /* The original MetForm styles made the required "*" transparent; show it in brand red. */
 #content .mf-input-required-indicator { color: var(--site-red, #c5352d); }
+
+/* WordPress set overflow-x: hidden on body, which turns it into a scroll
+   container and stops position: sticky working. clip hides the same overflow without that. */
+html:root, html body { overflow-x: clip; }
