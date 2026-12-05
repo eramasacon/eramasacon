@@ -1,0 +1,101 @@
+/*
+ * Home page motion. Driven by home-motion.tsx, which adds .motion-on to the
+ * page and .in to each [data-reveal] block as it scrolls into view.
+ *  - [data-r]       a piece that enters when its block does (rise, left, right, wipe)
+ *  - .m-line        one line of a heading, slid up from behind a mask
+ *  - --d            delay in ms, for pieces that follow one another
+ * The hero plays once on load and needs no JavaScript.
+ */
+
+[data-home] {
+  --m-ease: cubic-bezier(.16, 1, .3, 1);
+  overflow-x: clip;
+}
+
+/* Heading lines. Wrappers keep the heading's own colour, not the accent span colour. */
+[data-home] .m-line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+[data-home] .m-in { display: block; }
+[data-home] :is(h1, h2) :is(.m-line, .m-in) { color: inherit; }
+
+/* Parallax photos carry extra height so their edges never show. */
+[data-home] [data-parallax] { will-change: translate; }
+[data-home] .m-hero-img { inset: -12% 0 auto; height: 124%; }
+[data-home] .m-project-frame { position: relative; overflow: hidden; }
+[data-home] .m-project-frame img { position: absolute; inset: -12% 0 auto; height: 124%; }
+
+/* Scroll progress line under the header. */
+.m-progress {
+  position: fixed;
+  z-index: 1001;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--red, #c5352d);
+  scale: 0 1;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@keyframes m-line-up { from { translate: 0 105%; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 48px; } }
+@keyframes m-left { from { opacity: 0; translate: -64px 0; } }
+@keyframes m-right { from { opacity: 0; translate: 64px 0; } }
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-zoom-out { from { scale: 1.18; } }
+@keyframes m-unmask-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes m-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes m-draw { from { scale: 0 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Hero, on load ---- */
+  [data-home] .m-hero-img { animation: m-zoom-out 2.4s var(--m-ease) both; }
+  [data-load] .m-in { animation: m-line-up 1.2s var(--m-ease) calc(200ms + var(--i) * 130ms) both; }
+  [data-load-item] { animation: m-rise 1.1s var(--m-ease) calc(var(--d) * 1ms) both; }
+
+  /* ---- Waiting state, only once the script is running ---- */
+  .motion-on [data-reveal]:not(.in) .m-in { translate: 0 105%; }
+  .motion-on [data-reveal]:not(.in) [data-r],
+  .motion-on [data-reveal][data-r]:not(.in),
+  .motion-on [data-reveal="split"]:not(.in) > div { opacity: 0; }
+
+  /* ---- Entrances ---- */
+  .motion-on .in .m-in { animation: m-line-up 1.1s var(--m-ease) calc(var(--i) * 120ms) both; }
+  .motion-on .in[data-r], .motion-on .in [data-r] { animation: m-rise 1.1s var(--m-ease) calc(var(--d, 0) * 1ms) both; }
+  .motion-on .in[data-r="left"], .motion-on .in [data-r="left"] { animation-name: m-left; }
+  .motion-on .in[data-r="right"], .motion-on .in [data-r="right"] { animation-name: m-right; }
+  .motion-on .in [data-r="wipe"] { animation: m-wipe 1.4s var(--m-ease) both; }
+  .motion-on .in [data-r="wipe"] img { animation: m-zoom-out 2s var(--m-ease) both; }
+
+  /* Service cards: card rises, then its photo unmasks from below and settles. */
+  .motion-on .in .m-card-media { animation: m-unmask-up 1.2s var(--m-ease) calc(var(--d, 0) * 1ms + 150ms) both; }
+  .motion-on .in .m-card-media img { animation: m-zoom-out 1.6s var(--m-ease) calc(var(--d, 0) * 1ms + 150ms) both; }
+
+  /* Metrics and reasons: the divider draws in before the content. */
+  .motion-on .m-rule { position: relative; }
+  .motion-on .in.m-rule::before, .motion-on .in .m-rule::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--red, #c5352d);
+    transform-origin: left;
+    animation: m-draw 1s var(--m-ease) calc(var(--d, 0) * 1ms) both, m-fade .8s ease calc(var(--d, 0) * 1ms + 1100ms) reverse forwards;
+  }
+
+  /* Closing call to action: the two halves meet. */
+  .motion-on [data-reveal="split"].in > div:first-child { animation: m-left 1.2s var(--m-ease) both; }
+  .motion-on [data-reveal="split"].in > div:last-child { animation: m-right 1.2s var(--m-ease) 120ms both; }
+
+  /* Testimonial: words light up as you read down the page. */
+  .motion-on [data-words] .m-word {
+    opacity: clamp(.14, calc(var(--p, 0) * (var(--n) + 6) - var(--i)), 1);
+    transition: opacity .25s linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-progress { display: none; }
+}

@@ -1,3 +1,4 @@
+import { Lines, delay } from "../lines";
 import styles from "./why-us.module.css";
 
 const reasons = [
@@ -22,14 +23,14 @@ const reasons = [
 export function WhyUs() {
   return (
     <section className={styles.section} aria-labelledby="why-us-title">
-      <div className={styles.intro}>
-        <p className={styles.eyebrow}>04 / WHY US</p>
-        <h2 id="why-us-title">Built on expertise.<br /><span>Backed by support.</span></h2>
-        <p className={styles.summary}>One engineering partner, with you from the first drawing to everyday operation.</p>
+      <div data-reveal className={styles.intro}>
+        <p data-r className={styles.eyebrow}>04 / WHY US</p>
+        <h2 id="why-us-title"><Lines>{["Built on expertise.", <span key="a">Backed by support.</span>]}</Lines></h2>
+        <p data-r style={delay(300)} className={styles.summary}>One engineering partner, with you from the first drawing to everyday operation.</p>
       </div>
       <ul className={styles.reasons}>
         {reasons.map((reason, index) => (
-          <li className={styles.reason} key={reason.title}>
+          <li data-reveal data-r style={delay(index * 120)} className={`${styles.reason} m-rule`} key={reason.title}>
             <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <div>
               <h3>{reason.title}</h3>
