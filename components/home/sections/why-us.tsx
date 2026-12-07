@@ -1,4 +1,4 @@
-import { Lines, delay } from "../lines";
+import { Lines, delay } from "@/components/motion/lines";
 import styles from "./why-us.module.css";
 
 const reasons = [

@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- static WordPress uploads, matching the rest of the site */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { projects, sectors, type Project, type Sector } from "@/content/projects";
+import { Lines, delay } from "@/components/motion/lines";
 import styles from "./project-explorer.module.css";
 
 const PAGE = 9;
@@ -56,12 +57,12 @@ export function ProjectExplorer() {
 
   return (
     <section className={styles.explorer} aria-labelledby="projects-title">
-      <div className={styles.head}>
-        <h2 id="projects-title">{projects.length} projects across Saudi Arabia</h2>
-        <p>Desalination plants, substations, gas facilities and industrial sites, for clients including Saudi Aramco, SEC, SWCC and Hadeed. Filter by sector or search for a client or city.</p>
+      <div data-reveal className={styles.head}>
+        <h2 id="projects-title"><Lines>{[`${projects.length} projects across Saudi Arabia`]}</Lines></h2>
+        <p data-r style={delay(250)}>Desalination plants, substations, gas facilities and industrial sites, for clients including Saudi Aramco, SEC, SWCC and Hadeed. Filter by sector or search for a client or city.</p>
       </div>
 
-      <div className={styles.toolbar}>
+      <div data-reveal data-r style={delay(150)} className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="Filter by sector">
           {[{ id: "all" as const, label: "All projects" }, ...sectors].map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={sector === id} onClick={() => choose(id)}>
@@ -80,57 +81,60 @@ export function ProjectExplorer() {
         </div>
       </div>
 
-      <p className={styles.status} aria-live="polite">
-        {matches.length === 0 ? "No projects found" : `Showing ${visible.length} of ${matches.length} ${matches.length === 1 ? "project" : "projects"}`}
-      </p>
+      {/* Cards play their entrance (card-in) once the results scroll into view. */}
+      <div data-reveal>
+        <p className={styles.status} aria-live="polite">
+          {matches.length === 0 ? "No projects found" : `Showing ${visible.length} of ${matches.length} ${matches.length === 1 ? "project" : "projects"}`}
+        </p>
 
-      {matches.length === 0 ? (
-        <div className={styles.empty}>
-          <p>No projects match {query ? <>“{query}”</> : "this filter"}{sector !== "all" && query ? <> in {sectorLabel[sector]}</> : null}. Try a client name such as Aramco, or a city such as Jubail.</p>
-          <button type="button" onClick={reset}>Show all projects</button>
-        </div>
-      ) : view === "grid" ? (
-        <ul className={styles.grid} key={`${sector}-${deferredQuery}`}>
-          {visible.map(({ project, index }, i) => (
-            <li key={index} className={styles.card} style={{ animationDelay: `${(i % PAGE) * 40}ms` }}>
-              <div className={styles.cover}>
-                <img src={project.photos[0].src} alt="" width={project.photos[0].width} height={project.photos[0].height} loading={i < 6 ? "eager" : "lazy"} decoding="async" />
-                <span className={styles.photoCount}><Icon d={icons.photos} size={14} /> {project.photos.length}</span>
-              </div>
-              <p className={styles.sector}>{sectorLabel[project.sector]}</p>
-              <h3><button type="button" onClick={() => setOpen(index)}>{project.title}</button></h3>
-              <p className={styles.meta}>
-                <span><Icon d={icons.pin} size={15} />{project.location}</span>
-                {project.owner && <span>{project.owner}</span>}
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <table className={styles.table}>
-          <thead><tr><th scope="col">Project</th><th scope="col">Client</th><th scope="col">Owner</th><th scope="col">Location</th></tr></thead>
-          <tbody>
-            {visible.map(({ project, index }) => (
-              <tr key={index}>
-                <th scope="row"><div className={styles.projectCell}>
-                  <img src={project.photos[0].src} alt="" width="72" height="54" loading="lazy" decoding="async" />
-                  <span><button type="button" onClick={() => setOpen(index)}>{project.title}</button><small>{sectorLabel[project.sector]}</small></span>
-                </div></th>
-                <td data-label="Client">{project.client ?? "–"}</td>
-                <td data-label="Owner">{project.owner ?? "–"}</td>
-                <td data-label="Location">{project.location}</td>
-              </tr>
+        {matches.length === 0 ? (
+          <div className={styles.empty}>
+            <p>No projects match {query ? <>“{query}”</> : "this filter"}{sector !== "all" && query ? <> in {sectorLabel[sector]}</> : null}. Try a client name such as Aramco, or a city such as Jubail.</p>
+            <button type="button" onClick={reset}>Show all projects</button>
+          </div>
+        ) : view === "grid" ? (
+          <ul className={styles.grid} key={`${sector}-${deferredQuery}`}>
+            {visible.map(({ project, index }, i) => (
+              <li key={index} className={styles.card} style={{ animationDelay: `${(i % PAGE) * 40}ms` }}>
+                <div className={styles.cover}>
+                  <img src={project.photos[0].src} alt="" width={project.photos[0].width} height={project.photos[0].height} loading={i < 6 ? "eager" : "lazy"} decoding="async" />
+                  <span className={styles.photoCount}><Icon d={icons.photos} size={14} /> {project.photos.length}</span>
+                </div>
+                <p className={styles.sector}>{sectorLabel[project.sector]}</p>
+                <h3><button type="button" onClick={() => setOpen(index)}>{project.title}</button></h3>
+                <p className={styles.meta}>
+                  <span><Icon d={icons.pin} size={15} />{project.location}</span>
+                  {project.owner && <span>{project.owner}</span>}
+                </p>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
+          </ul>
+        ) : (
+          <table className={styles.table}>
+            <thead><tr><th scope="col">Project</th><th scope="col">Client</th><th scope="col">Owner</th><th scope="col">Location</th></tr></thead>
+            <tbody>
+              {visible.map(({ project, index }) => (
+                <tr key={index}>
+                  <th scope="row"><div className={styles.projectCell}>
+                    <img src={project.photos[0].src} alt="" width="72" height="54" loading="lazy" decoding="async" />
+                    <span><button type="button" onClick={() => setOpen(index)}>{project.title}</button><small>{sectorLabel[project.sector]}</small></span>
+                  </div></th>
+                  <td data-label="Client">{project.client ?? "–"}</td>
+                  <td data-label="Owner">{project.owner ?? "–"}</td>
+                  <td data-label="Location">{project.location}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
 
-      {remaining > 0 && (
-        <div className={styles.more}>
-          <button type="button" onClick={() => setShown((n) => n + PAGE)}>Show {Math.min(PAGE, remaining)} more projects</button>
-          <span>{remaining} more to see, or switch to the list to scan them all.</span>
-        </div>
-      )}
+        {remaining > 0 && (
+          <div className={styles.more}>
+            <button type="button" onClick={() => setShown((n) => n + PAGE)}>Show {Math.min(PAGE, remaining)} more projects</button>
+            <span>{remaining} more to see, or switch to the list to scan them all.</span>
+          </div>
+        )}
+      </div>
 
       <ProjectViewer
         list={matches.map((m) => m.index)}

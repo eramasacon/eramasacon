@@ -6,9 +6,8 @@ import { ProjectCta } from "@/components/site/project-cta";
 import { WhyUs } from "./sections/why-us";
 import { KeyMetrics } from "./sections/key-metrics";
 import styles from "./redesign.module.css";
-import { HomeMotion } from "./home-motion";
-import { Lines, delay } from "./lines";
-import "./motion.css";
+import { Lines, delay } from "@/components/motion/lines";
+import { PageMotion } from "@/components/motion/site-motion";
 
 const services = [
   ["HVAC Contracting", "hvac-contracting", "Efficient, customized solutions for comfort, air quality, and energy efficiency.", "/wp-content/uploads/2025/02/2149366668-1-768x512.jpg", "Technicians installing an indoor HVAC unit"],
@@ -131,7 +130,7 @@ const clients = [
 export function HomePage() {
   return (
     <main data-home id="content" tabIndex={-1} className={styles.home}>
-      <HomeMotion />
+      <PageMotion />
       <section className={styles.hero} aria-labelledby="home-title">
         <img data-parallax="0.3" className={`${styles.heroImage} m-hero-img`} src="/images/site/hero-chiller-plant.webp" srcSet="/images/site/hero-chiller-plant-1024.webp 1024w, /images/site/hero-chiller-plant.webp 2048w" sizes="100vw" width="2048" height="1536" alt="Eram Asacon chilled water plant with air-cooled chillers and insulated pipework" fetchPriority="high" />
         <div data-hero-copy data-load className={styles.heroContent}>

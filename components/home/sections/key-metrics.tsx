@@ -1,5 +1,5 @@
 import { homeMetrics } from "@/content/home-metrics";
-import { delay } from "../lines";
+import { delay } from "@/components/motion/lines";
 import styles from "./key-metrics.module.css";
 
 export function KeyMetrics() {

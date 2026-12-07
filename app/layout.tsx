@@ -5,6 +5,7 @@ import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { SiteFooter } from "@/components/site/site-footer";
 import { StickyHeader } from "@/components/site/sticky-header";
 import { SiteHeader } from "@/components/site/site-header";
+import { SiteMotion } from "@/components/motion/site-motion";
 import { ElementorRuntime } from "@/components/wordpress/elementor-runtime";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </ProfileRequestProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }} />
         <ScrollToTop />
+        <SiteMotion />
         <ElementorRuntime />
       </body>
     </html>

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- original local service imagery */
 import { ArrowIcon } from "@/components/site/arrow-icon";
 import Link from "next/link";
+import { Lines, delay } from "@/components/motion/lines";
 import styles from "./service-overview.module.css";
 
 const services = [
@@ -46,14 +47,14 @@ export function ServiceOverview() {
   return (
     <section className={styles.overview} aria-labelledby="service-overview-title">
       <div className={styles.container}>
-        <header className={styles.heading}>
-          <div><p className={styles.eyebrow}>OUR EXPERTISE</p><h2 id="service-overview-title">Expertise for every<br /><span>stage of your project.</span></h2></div>
-          <p className={styles.intro}>From design and construction to testing and maintenance. Explore the services that keep your projects moving and your systems performing.</p>
+        <header data-reveal className={styles.heading}>
+          <div><p data-r className={styles.eyebrow}>OUR EXPERTISE</p><h2 id="service-overview-title"><Lines>{["Expertise for every", <span key="a">stage of your project.</span>]}</Lines></h2></div>
+          <p data-r style={delay(250)} className={styles.intro}>From design and construction to testing and maintenance. Explore the services that keep your projects moving and your systems performing.</p>
         </header>
         <div className={styles.grid}>
           {services.map((service, index) => (
-            <Link className={styles.card} href={service.href} key={service.href}>
-              <div className={styles.imageWrap}>
+            <Link data-reveal data-r style={delay((index % 3) * 120)} className={styles.card} href={service.href} key={service.href}>
+              <div className={`${styles.imageWrap} m-card-media`}>
                 <img src={service.image} alt="" loading="lazy" width="924" height="880" />
                 <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
               </div>
