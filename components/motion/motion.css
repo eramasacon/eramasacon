@@ -3,10 +3,9 @@
  * which adds .motion-on to #content and .in to each [data-reveal] block as it
  * scrolls into view. Ported Elementor pages are tagged with the same
  * attributes at runtime.
- *  - [data-r]       a piece that enters when its block does (rise, left, right, wipe, draw)
- *  - .m-line        one line of a heading, slid up from behind a mask
- *  - --d            delay in ms, for pieces that follow one another
- * Heroes ([data-load]) play once on load and need no JavaScript.
+ *  - [data-r]       a piece that fades up when its block does
+ *  - --d            delay in ms (capped at 300), for pieces that follow one another
+ * Heroes ([data-load]) fade in once on load and need no JavaScript.
  */
 
 :root { --m-ease: cubic-bezier(.16, 1, .3, 1); }
@@ -19,8 +18,7 @@
 .m-in { display: block; }
 #content :is(h1, h2) :is(.m-line, .m-in) { color: inherit; }
 
-/* Parallax photos carry extra height so their edges never show. */
-[data-parallax] { will-change: translate; }
+/* Photos once used for parallax keep their framing. */
 #content .m-hero-img { inset: -12% 0 auto; height: 124%; }
 #content .m-project-frame { position: relative; overflow: hidden; }
 #content .m-project-frame img { position: absolute; inset: -12% 0 auto; height: 124%; }
@@ -41,71 +39,32 @@
   pointer-events: none;
 }
 
-@keyframes m-line-up { from { translate: 0 105%; } }
-@keyframes m-rise { from { opacity: 0; translate: 0 48px; } }
-@keyframes m-left { from { opacity: 0; translate: -64px 0; } }
-@keyframes m-right { from { opacity: 0; translate: 64px 0; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 16px; } }
 @keyframes m-fade { from { opacity: 0; } }
-@keyframes m-zoom-out { from { scale: 1.18; } }
-@keyframes m-unmask-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
-@keyframes m-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes m-wipe-in { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-@keyframes m-draw { from { scale: 0 1; } }
 
+/*
+ * Kept deliberately calm: one short fade-up per block, small staggers capped
+ * at 300ms. Every variant (left, right, wipe, draw, split) uses the same fade,
+ * and heading lines rise with their block rather than one by one.
+ */
 @media (prefers-reduced-motion: no-preference) {
   /* ---- Heroes, on load ---- */
-  .m-hero-img { animation: m-zoom-out 2.4s var(--m-ease) both; }
-  [data-load] .m-in { animation: m-line-up 1.2s var(--m-ease) calc(200ms + var(--i) * 130ms) both; }
-  [data-load-item] { animation: m-rise 1.1s var(--m-ease) calc(var(--d) * 1ms) both; }
-  /* Interior heroes: the photo opens from the page edge, the label's rule draws in. */
-  [data-load-media] { animation: m-wipe-in 1.5s var(--m-ease) 250ms both; }
-  [data-load-media] img { animation: m-zoom-out 2.4s var(--m-ease) 250ms both; }
-  [data-load] .m-eyebrow::before { transform-origin: left; animation: m-draw .9s var(--m-ease) 400ms both; }
+  [data-load] { animation: m-rise .7s var(--m-ease) 100ms both; }
+  [data-load-media] { animation: m-fade .8s ease 100ms both; }
 
   /* ---- Waiting state, only once the script is running ---- */
-  .motion-on [data-reveal]:not(.in) .m-in { translate: 0 105%; }
   .motion-on [data-reveal]:not(.in) [data-r],
   .motion-on [data-reveal][data-r]:not(.in),
   .motion-on [data-reveal="split"]:not(.in) > div { opacity: 0; }
 
   /* ---- Entrances ---- */
-  .motion-on .in .m-in { animation: m-line-up 1.1s var(--m-ease) calc(var(--i) * 120ms) both; }
-  .motion-on .in[data-r], .motion-on .in [data-r] { animation: m-rise 1.1s var(--m-ease) calc(var(--d, 0) * 1ms) both; }
-  .motion-on .in[data-r="left"], .motion-on .in [data-r="left"] { animation-name: m-left; }
-  .motion-on .in[data-r="right"], .motion-on .in [data-r="right"] { animation-name: m-right; }
-  .motion-on .in[data-r="wipe"], .motion-on .in [data-r="wipe"] { animation: m-wipe 1.4s var(--m-ease) calc(var(--d, 0) * 1ms) both; }
-  .motion-on .in[data-r="wipe"] img, .motion-on .in [data-r="wipe"] img { animation: m-zoom-out 2s var(--m-ease) calc(var(--d, 0) * 1ms) both; }
-  /* Dividers draw across instead of fading. */
-  .motion-on [data-reveal]:not(.in) [data-r="draw"] { opacity: 1; scale: 0 1; }
-  .motion-on .in [data-r="draw"] { transform-origin: left; animation: m-draw 1.2s var(--m-ease) calc(var(--d, 0) * 1ms) both; }
-
-  /* Service cards: card rises, then its photo unmasks from below and settles. */
-  .motion-on .in .m-card-media { animation: m-unmask-up 1.2s var(--m-ease) calc(var(--d, 0) * 1ms + 150ms) both; }
-  .motion-on .in .m-card-media img { animation: m-zoom-out 1.6s var(--m-ease) calc(var(--d, 0) * 1ms + 150ms) both; }
-
-  /* Metrics and reasons: the divider draws in before the content. */
-  .motion-on .m-rule { position: relative; }
-  .motion-on .in.m-rule::before, .motion-on .in .m-rule::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--red, #c5352d);
-    transform-origin: left;
-    animation: m-draw 1s var(--m-ease) calc(var(--d, 0) * 1ms) both, m-fade .8s ease calc(var(--d, 0) * 1ms + 1100ms) reverse forwards;
+  .motion-on .in[data-r], .motion-on .in [data-r],
+  .motion-on [data-reveal="split"].in > div {
+    animation: m-rise .7s var(--m-ease) calc(min(var(--d, 0), 300) * 1ms) both;
   }
-
-  /* Closing call to action: the two halves meet. */
-  .motion-on [data-reveal="split"].in > div:first-child { animation: m-left 1.2s var(--m-ease) both; }
-  .motion-on [data-reveal="split"].in > div:last-child { animation: m-right 1.2s var(--m-ease) 120ms both; }
-
-  /* Testimonial: words light up as you read down the page. */
-  .motion-on [data-words] .m-word {
-    opacity: clamp(.14, calc(var(--p, 0) * (var(--n) + 6) - var(--i)), 1);
-    transition: opacity .25s linear;
-  }
+  /* Dividers and photos just fade, without moving. */
+  .motion-on .in[data-r="draw"], .motion-on .in [data-r="draw"],
+  .motion-on .in[data-r="wipe"], .motion-on .in [data-r="wipe"] { animation-name: m-fade; }
 }
 
 @media (prefers-reduced-motion: reduce) {

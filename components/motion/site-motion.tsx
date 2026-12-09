@@ -6,29 +6,12 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import "./motion.css";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-
-/** Counts a metric up from zero, keeping the existing suffix span after it. */
-function countUp(element: HTMLElement) {
-  const node = element.firstChild;
-  const target = Number(element.dataset.count);
-  if (!node || node.nodeType !== Node.TEXT_NODE || !target) return;
-  const start = performance.now();
-  const tick = (now: number) => {
-    const t = Math.min((now - start) / 1800, 1);
-    node.nodeValue = String(Math.round(easeOut(t) * target));
-    if (t < 1) requestAnimationFrame(tick);
-  };
-  node.nodeValue = "0";
-  requestAnimationFrame(tick);
-}
-
-const step = (index: number, ms: number, max = 5) => String(Math.min(index, max) * ms);
+const step = (index: number, ms: number, max = 3) => String(Math.min(index, max) * ms);
 
 /**
  * Ported Elementor pages carry WordPress markup that is not edited by hand, so
  * their widgets are given the same motion attributes as the rest of the site:
- * photos wipe open, dividers draw, list items follow one another, the rest rises.
+ * each widget fades up, a beat after the one before it.
  */
 function tagElementor(root: HTMLElement) {
   for (const wrap of root.querySelectorAll<HTMLElement>(".elementor .elementor-widget-wrap")) {
@@ -38,13 +21,7 @@ function tagElementor(root: HTMLElement) {
       if (widget.closest("[data-reveal]") || widget.querySelector("[data-reveal]")) return;
       widget.dataset.reveal = "";
       widget.style.setProperty("--d", step(i, 90));
-      if (widget.matches(".elementor-widget-image")) widget.dataset.r = "wipe";
-      else if (widget.matches(".elementor-widget-divider")) widget.querySelector<HTMLElement>(".elementor-divider-separator")?.setAttribute("data-r", "draw");
-      else if (widget.matches(".elementor-widget-icon-list")) widget.querySelectorAll<HTMLElement>("li").forEach((item, j) => {
-        item.dataset.r = "";
-        item.style.setProperty("--d", step(j, 70, 8));
-      });
-      else widget.dataset.r = "";
+      widget.dataset.r = widget.matches(".elementor-widget-image") ? "wipe" : "";
     });
   }
 }
@@ -108,10 +85,10 @@ export function SiteMotion() {
 }
 
 /**
- * Page motion: entrances as content arrives, parallax on photos, a fading hero
- * and a word-by-word testimonial. Render it inside the page's #content element:
- * it then runs once that page has hydrated, and again on every navigation.
- * A layout effect, so content below the fold is hidden before a client navigation paints.
+ * Page motion: each block fades up once as it scrolls into view. Render it
+ * inside the page's #content element: it then runs once that page has
+ * hydrated, and again on every navigation. A layout effect, so content below
+ * the fold is hidden before a client navigation paints.
  */
 export function PageMotion() {
   useLayoutEffect(() => {
@@ -125,56 +102,15 @@ export function PageMotion() {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const element = entry.target as HTMLElement;
-        element.classList.add("in");
-        element.querySelectorAll<HTMLElement>("[data-count]").forEach(countUp);
-        observer.unobserve(element);
+        entry.target.classList.add("in");
+        observer.unobserve(entry.target);
       }
-    }, { rootMargin: "0px 0px -12% 0px" });
+    }, { rootMargin: "0px 0px -8% 0px" });
     blocks.forEach((block) => observer.observe(block));
 
-    // Scroll-linked effects, computed once per frame.
-    const parallax = [...root.querySelectorAll<HTMLElement>("[data-parallax]")];
-    const heroCopy = root.querySelector<HTMLElement>("[data-hero-copy]");
-    const quote = root.querySelector<HTMLElement>("[data-words]");
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const vh = window.innerHeight;
-      const y = window.scrollY;
-
-      for (const image of parallax) {
-        const box = image.parentElement!.getBoundingClientRect();
-        if (box.bottom < -100 || box.top > vh + 100) continue;
-        // Never move further than the photo's spare height, so its edges stay hidden.
-        const spare = Math.max(0, (image.offsetHeight - box.height) / 2);
-        const offset = (box.top + box.height / 2 - vh / 2) * -Number(image.dataset.parallax);
-        image.style.translate = `0 ${Math.max(-spare, Math.min(spare, offset)).toFixed(1)}px`;
-      }
-      if (heroCopy && y < vh * 1.2) {
-        heroCopy.style.opacity = String(Math.max(0, 1 - y / (vh * 0.65)));
-        heroCopy.style.translate = `0 ${(y * -0.18).toFixed(1)}px`;
-      }
-      if (quote) {
-        const box = quote.getBoundingClientRect();
-        // 0 when the quote enters the lower part of the screen, 1 by mid-screen.
-        const p = Math.min(Math.max((vh * 0.9 - box.top) / (vh * 0.55), 0), 1);
-        quote.style.setProperty("--p", p.toFixed(3));
-      }
-    };
-    const request = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
-    update();
-
     return () => {
-      cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("scroll", request);
-      window.removeEventListener("resize", request);
       root.classList.remove("motion-on");
-      [...parallax, heroCopy].forEach((element) => element?.style.removeProperty("translate"));
-      heroCopy?.style.removeProperty("opacity");
     };
   }, []);
 
